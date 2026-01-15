@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SberBank Converter</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-green: #21a038;
+            --dark-green: #1a8a2e;
+            --gradient-start: #24b445;
+            --gradient-end: #1a8a2e;
+            --bg-light: #f4f6f8;
+            --white: #ffffff;
+            --text-dark: #1f2937;
+            --text-muted: #6b7280;
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, blinkmacsystemfont, 'Segoe UI', roboto, oxygen, ubuntu, cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 16px 20px;
+            background: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid #efefef;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-dark);
+            letter-spacing: -0.5px;
+        }
+
+        .logo span {
+            color: var(--primary-green);
+        }
+
+        .main-container {
+            flex: 1;
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .converter-wrapper {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .currency-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .currency-selector {
+            display: flex;
+            gap: 8px;
+        }
+
+        .currency-btn {
+            padding: 8px 12px;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            background: var(--white);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .currency-btn.active {
+            background: var(--primary-green);
+            color: var(--white);
+            border-color: var(--primary-green);
+        }
+
+        .amount-input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-dark);
+            outline: none;
+            margin-top: 8px;
+        }
+
+        .label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .swap-container {
+            display: flex;
+            justify-content: center;
+            margin: -30px 0;
+            z-index: 10;
+        }
+
+        .swap-btn {
+            width: 48px;
+            height: 48px;
+            background: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border: none;
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .swap-btn:active {
+            transform: scale(0.9) rotate(180deg);
+        }
+
+        .swap-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--primary-green);
+        }
+
+        .rate-card {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--white);
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .rate-text {
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            font-size: 15px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        @media (max-width: 480px) {
+            .amount-input {
+                font-size: 28px;
+            }
+
+            .main-container {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">Сбер <span>Банк</span></div>
+    </header>
+
+    <main class="main-container">
+        <div class="converter-wrapper">
+            <!-- Box 1 -->
+            <div class="card" id="card-from">
+                <div class="currency-row">
+                    <span class="label">Вы отдаете</span>
+                    <div class="currency-selector" id="select-from">
+                        <button class="currency-btn active" data-currency="TJS">TJS</button>
+                        <button class="currency-btn" data-currency="RUB">RUB</button>
+                        <button class="currency-btn" data-currency="USD">USD</button>
+                    </div>
+                </div>
+                <input type="number" class="amount-input" id="input-from" value="1000">
+            </div>
+
+            <div class="swap-container">
+                <button class="swap-btn" id="swap-btn">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3L5 6.99h3V14h2V6.99h3L9 3z" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Box 2 -->
+            <div class="card" id="card-to">
+                <div class="currency-row">
+                    <span class="label">Вы получаете</span>
+                    <div class="currency-selector" id="select-to">
+                        <button class="currency-btn" data-currency="TJS">TJS</button>
+                        <button class="currency-btn active" data-currency="RUB">RUB</button>
+                        <button class="currency-btn" data-currency="USD">USD</button>
+                    </div>
+                </div>
+                <input type="number" class="amount-input" id="input-to" readonly>
+            </div>
+
+            <div class="rate-card">
+                <div class="rate-text">
+                    <span>Курс обмена:</span>
+                    <span id="rate-display">1 TJS = 7.45 RUB</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Объект с курсами валют (в реальном приложении данные приходят из API)
+        const rates = {
+            'TJS': { 'RUB': 7.45, 'USD': 0.091, 'TJS': 1 },
+            'RUB': { 'TJS': 0.13, 'USD': 0.012, 'RUB': 1 },
+            'USD': { 'TJS': 11.0, 'RUB': 82.5, 'USD': 1 }
+        };
+
+        // Получаем ссылки на элементы DOM (кнопки, инпуты, текст)
+        const inputFrom = document.getElementById('input-from');
+        const inputTo = document.getElementById('input-to');
+        const selectFromBtns = document.querySelectorAll('#select-from .currency-btn');
+        const selectToBtns = document.querySelectorAll('#select-to .currency-btn');
+        const swapBtn = document.getElementById('swap-btn');
+        const rateDisplay = document.getElementById('rate-display');
+
+        // Текущие выбранные валюты (по умолчанию TJS -> RUB)
+        let currentFrom = 'TJS';
+        let currentTo = 'RUB';
+
+        // Главная функция: расчет конвертации и обновление интерфейса
+        function updateConversion() {
+            const amount = parseFloat(inputFrom.value) || 0; // Число из первого поля (или 0)
+            const rate = rates[currentFrom][currentTo];    // Получаем курс из объекта выше
+            const result = (amount * rate).toFixed(2);     // Умножаем сумму на курс (2 знака после запятой)
+            inputTo.value = result;                        // Выводим результат во второе поле
+            rateDisplay.innerText = `1 ${currentFrom} = ${rate} ${currentTo}`; // Обновляем текст курса внизу
+        }
+
+        // Вспомогательная функция: меняет стиль кнопки при клике (делает её "активной")
+        function setActiveButton(btns, currency) {
+            btns.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.currency === currency);
+            });
+        }
+
+        // Вешаем обработчики клика на кнопки выбора валюты
+        [selectFromBtns, selectToBtns].forEach((btns, idx) => {
+            btns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const currency = btn.dataset.currency;
+                    if (idx === 0) {
+                        currentFrom = currency; // Если кликнули в верхнем ряду
+                        setActiveButton(selectFromBtns, currentFrom);
+                    } else {
+                        currentTo = currency;   // Если кликнули в нижнем ряду
+                        setActiveButton(selectToBtns, currentTo);
+                    }
+                    updateConversion(); // Пересчитываем результат
+                });
+            });
+        });
+
+        // Слушаем ввод текста в первое поле для мгновенного пересчета
+        inputFrom.addEventListener('input', updateConversion);
+
+        // Логика кнопки "поменять местами" (Swap)
+        swapBtn.addEventListener('click', () => {
+            const temp = currentFrom;
+            currentFrom = currentTo;
+            currentTo = temp;
+
+            // Обновляем визуальное состояние кнопок
+            setActiveButton(selectFromBtns, currentFrom);
+            setActiveButton(selectToBtns, currentTo);
+            updateConversion(); // Пересчитываем всё
+
+            // Эффект вращения иконки
+            swapBtn.style.transform = 'rotate(180deg)';
+            setTimeout(() => { swapBtn.style.transform = 'rotate(0deg)'; }, 300);
+        });
+
+        // Запускаем пересчет один раз при загрузке страницы
+        updateConversion();
+    </script>
+</body>
+
+</html>
